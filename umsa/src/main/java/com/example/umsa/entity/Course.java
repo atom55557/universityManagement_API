@@ -1,0 +1,35 @@
+package com.example.umsa.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+
+import java.util.List;
+
+@Entity
+@Getter
+@Setter
+@RequiredArgsConstructor
+public class Course {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String courseCode;
+    private String courseName;
+    private String courseCredit;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "instructor_id")
+    private Instructor instructor;
+
+    @ManyToMany(mappedBy = "courses")
+    private List<Student> students;
+
+
+    private Long quota;
+
+
+}

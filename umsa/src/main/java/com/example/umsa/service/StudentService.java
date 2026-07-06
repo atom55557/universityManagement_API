@@ -23,6 +23,9 @@ public class StudentService {
 
     @Transactional
     public Student addStudent(StudentRegisterRequest request){
+        if(userRepository.findByEmail(request.getEmail()).isPresent()){
+            throw new RuntimeException("Bu kullanıcı zaten kayıtlı.");
+        }
 
         Department department = departmentRepository.findById(request.getDepartment_id()).orElseThrow();
         User user = new User();

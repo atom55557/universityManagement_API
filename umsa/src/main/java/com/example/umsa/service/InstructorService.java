@@ -24,6 +24,11 @@ public class InstructorService {
 
     @Transactional
     public Instructor addInstructor(InstructorRegisterRequest request){
+
+        if(userRepository.findByEmail(request.getEmail()).isPresent()){
+            throw new RuntimeException("Bu kullanıcı zaten kayıtlı.");
+        }
+
         Department department = departmentRepository.findById(request.getDepartment_id()).orElseThrow();
         User user = new User();
         user.setFirstName(request.getFirstName());

@@ -17,6 +17,7 @@ public class Faculty {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true, nullable = false)
     private String facultyName;
 
     @OneToMany(mappedBy = "faculty")

@@ -32,4 +32,7 @@ public class Department {
 
     @OneToMany(mappedBy = "department", cascade = CascadeType.ALL)
     private List<Instructor> instructors;
+
+    @OneToMany(mappedBy = "department")
+    private List<Course> courses;
 }

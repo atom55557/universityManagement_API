@@ -25,9 +25,9 @@ public class Course {
     @JoinColumn(name = "instructor_id")
     private Instructor instructor;
 
-    @ManyToMany(mappedBy = "courses")
-    private List<Student> students;
-
+    @ManyToOne
+    @JoinColumn(name = "department_id")
+    private Department department;
 
     private Long quota;
 

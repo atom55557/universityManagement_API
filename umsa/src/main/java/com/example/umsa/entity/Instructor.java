@@ -17,6 +17,10 @@ public class Instructor {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @OneToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
     private String academicTitle;
 
     @OneToMany(mappedBy = "instructor")

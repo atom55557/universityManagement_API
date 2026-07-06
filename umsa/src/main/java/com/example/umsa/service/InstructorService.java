@@ -1,0 +1,44 @@
+package com.example.umsa.service;
+
+import com.example.umsa.dto.InstructorRegisterRequest;
+import com.example.umsa.entity.Department;
+import com.example.umsa.entity.Instructor;
+import com.example.umsa.entity.User;
+import com.example.umsa.enums.Role;
+import com.example.umsa.repository.DepartmentRepository;
+import com.example.umsa.repository.InstructorRepository;
+import com.example.umsa.repository.UserRepository;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class InstructorService {
+
+    private final InstructorRepository instructorRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final DepartmentRepository departmentRepository;
+
+    @Transactional
+    public Instructor addInstructor(InstructorRegisterRequest request){
+        Department department = departmentRepository.findById(request.getDepartment_id()).orElseThrow();
+        User user = new User();
+        user.setFirstName(request.getFirstName());
+        user.setLastName(request.getLastName());
+        user.setEmail(request.getEmail());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setRole(Role.INSTRUCTOR);
+        userRepository.save(user);
+
+        Instructor instructor = new Instructor();
+        instructor.setUser(user);
+        instructor.setAcademicTitle(request.getAcademicTitle());
+        instructor.setDepartment(department);
+
+        return instructorRepository.save(instructor);
+    }
+
+}

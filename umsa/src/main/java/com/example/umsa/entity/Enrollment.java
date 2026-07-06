@@ -1,0 +1,36 @@
+package com.example.umsa.entity;
+
+import com.example.umsa.enums.Semester;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDate;
+
+@Entity
+@Getter
+@Setter
+@RequiredArgsConstructor
+public class Enrollment {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "student_id", nullable = false)
+    private Student student;
+
+    @ManyToOne
+    @JoinColumn(name = "course_id", nullable = false)
+    private Course course;
+
+    private LocalDate registerDate;
+
+    @Enumerated(EnumType.STRING)
+    private Semester semester;
+
+
+}

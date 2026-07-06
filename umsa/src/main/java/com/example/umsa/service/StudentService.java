@@ -9,6 +9,7 @@ import com.example.umsa.repository.StudentRepository;
 import com.example.umsa.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -21,8 +22,15 @@ public class StudentService {
     private final DepartmentRepository departmentRepository;
     private final PasswordEncoder passwordEncoder;
 
+    private User getCurrentUser() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Aktif kullanıcı veritabanında bulunamadı."));
+    }
+
+
     @Transactional
-    public Student addStudent(StudentRegisterRequest request){
+    public Student createStudent(StudentRegisterRequest request){
         if(userRepository.findByEmail(request.getEmail()).isPresent()){
             throw new RuntimeException("Bu kullanıcı zaten kayıtlı.");
         }
@@ -43,5 +51,9 @@ public class StudentService {
 
     }
 
+
+    public Student addCourseToStudent(String courseCode){
+
+    }
 
 }

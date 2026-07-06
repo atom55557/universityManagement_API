@@ -15,7 +15,7 @@ public class DepartmentService {
     private final DepartmentRepository departmentRepository;
     private final FacultyRepository facultyRepository;
 
-    public Department addDepartment(DepartmentCreateRequest request){
+    public Department createDepartment(DepartmentCreateRequest request){
         Faculty faculty = facultyRepository.findByFacultyName(request.getFacultyName())
                 .orElseThrow(() -> new RuntimeException("Bölüm veritabanında bulunamadı."));
 

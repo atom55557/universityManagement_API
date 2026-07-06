@@ -27,7 +27,7 @@ public class SecurityConfig {
                 // 2. Endpoint erişim kurallarını tanımlıyoruz
                 .authorizeHttpRequests(auth -> auth
                         // Kayıt olma ve giriş yapma endpoint'lerine HERKES erişebilir (Şifresiz)
-                        .requestMatchers("/api/v1/auth/**").permitAll()
+                        .requestMatchers("/api/auth/**").permitAll()
                         // Geri kalan tüm isteklere sadece giriş yapmış (Token'lı) kişiler erişebilir
                         .anyRequest().authenticated()
                 )

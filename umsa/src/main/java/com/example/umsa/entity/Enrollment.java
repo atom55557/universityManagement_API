@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
@@ -27,6 +28,8 @@ public class Enrollment {
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
 
+    @CreationTimestamp
+    @Column(updatable = false)
     private LocalDate registerDate;
 
     @Enumerated(EnumType.STRING)

@@ -12,7 +12,7 @@ public class FacultyService {
 
     private final FacultyRepository facultyRepository;
 
-    public Faculty addFaculty(FacultyCreateRequest request){
+    public Faculty createFaculty(FacultyCreateRequest request){
         if(facultyRepository.findByFacultyName(request.getFacultyName()).isPresent()){
             throw new RuntimeException("Bu fakülte zaten kayıtlı.");
         }

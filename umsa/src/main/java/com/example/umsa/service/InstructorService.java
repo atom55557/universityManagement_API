@@ -23,7 +23,7 @@ public class InstructorService {
     private final DepartmentRepository departmentRepository;
 
     @Transactional
-    public Instructor addInstructor(InstructorRegisterRequest request){
+    public Instructor createInstructor(InstructorRegisterRequest request){
 
         if(userRepository.findByEmail(request.getEmail()).isPresent()){
             throw new RuntimeException("Bu kullanıcı zaten kayıtlı.");

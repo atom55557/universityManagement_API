@@ -30,7 +30,7 @@ public class InstructorService {
     private final DepartmentRepository departmentRepository;
 
     public List<InstructorResponse> getAllInstructors(){
-        return instructorRepository.findAll().stream().map(InstructorMapper::instructorToResponse).toList();
+        return instructorRepository.findAllWithDetails().stream().map(InstructorMapper::instructorToResponse).toList();
     }
 
     private User getCurrentUser() {

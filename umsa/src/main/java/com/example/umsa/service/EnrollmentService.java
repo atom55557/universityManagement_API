@@ -1,11 +1,13 @@
 package com.example.umsa.service;
 
 import com.example.umsa.dto.EnrollmentCreateRequest;
+import com.example.umsa.dto.EnrollmentResponse;
 import com.example.umsa.entity.Course;
 import com.example.umsa.entity.Enrollment;
 import com.example.umsa.entity.Student;
 import com.example.umsa.entity.User;
 import com.example.umsa.enums.Semester;
+import com.example.umsa.mapper.EnrollmentMapper;
 import com.example.umsa.repository.CourseRepository;
 import com.example.umsa.repository.EnrollmentRepository;
 import com.example.umsa.repository.StudentRepository;
@@ -14,6 +16,10 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+import static com.example.umsa.mapper.EnrollmentMapper.enrollmentToResponse;
 
 @Service
 @RequiredArgsConstructor
@@ -36,8 +42,14 @@ public class EnrollmentService {
                 .orElseThrow(() -> new RuntimeException("Aktif kullanıcı veritabanında bulunamadı."));
     }
 
+    public List<EnrollmentResponse> getAllEnrollments(){
+        return enrollmentRepository.findAll().stream().map(EnrollmentMapper::enrollmentToResponse).toList();
+    }
+
+
+
     @Transactional
-    public Enrollment createEnrollment(EnrollmentCreateRequest request){
+    public EnrollmentResponse createEnrollment(EnrollmentCreateRequest request){
         Student student = studentRepository.findByUserEmail(request.getStudentEmail())
                 .orElseThrow(()-> new RuntimeException("Öğrenci bulunamadı."));
 
@@ -50,11 +62,12 @@ public class EnrollmentService {
         enrollment.setRegisterDate(request.getRegisterDate());
         enrollment.setSemester(Semester.FALL);
 
-        return enrollmentRepository.save(enrollment);
+        enrollmentRepository.save(enrollment);
+        return enrollmentToResponse(enrollment);
     }
 
     @Transactional
-    public Enrollment studentCreateEnrollment(String courseCode){
+    public EnrollmentResponse studentCreateEnrollment(String courseCode){
         User currentUser = getCurrentUser();
         Course course = courseRepository.findByCourseCode(courseCode)
                 .orElseThrow(()-> new RuntimeException("Ders bulunamadı."));
@@ -63,6 +76,7 @@ public class EnrollmentService {
         enrollment.setStudent(currentUser.getStudent());
         enrollment.setCourse(course);
         enrollment.setSemester(Semester.FALL);
-        return enrollmentRepository.save(enrollment);
+        enrollmentRepository.save(enrollment);
+        return enrollmentToResponse(enrollment);
     }
 }

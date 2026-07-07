@@ -2,6 +2,7 @@ package com.example.umsa.service;
 
 import com.example.umsa.dto.StudentRegisterRequest;
 import com.example.umsa.dto.StudentResponse;
+import com.example.umsa.dto.StudentShortResponse;
 import com.example.umsa.entity.Department;
 import com.example.umsa.entity.Student;
 import com.example.umsa.entity.User;
@@ -34,9 +35,9 @@ public class StudentService {
                 .orElseThrow(() -> new RuntimeException("Aktif kullanıcı veritabanında bulunamadı."));
     }
 
-
+    @Transactional
     public List<StudentResponse> getAllStudents(){
-        return studentRepository.findAll().stream().map(StudentMapper::studentToResponse).toList();
+        return studentRepository.findAllWithDetails().stream().map(StudentMapper::studentToResponse).toList();
     }
 
     @Transactional
@@ -70,4 +71,13 @@ public class StudentService {
         return studentToResponse(student);
     }
 
+    @Transactional
+    public List<StudentShortResponse> getDepartmentStudents(String departmentName){
+        if(!departmentRepository.exitsByDepartmentName(departmentName)){
+            throw new RuntimeException("Bölüm bulunamadı.");
+        }
+        return studentRepository.findAllByDepartmentNameWithUser(departmentName).stream()
+                .map(student -> new StudentShortResponse(student.getStudentNo(), student.getUser().getEmail()))
+                .toList();
+    }
 }

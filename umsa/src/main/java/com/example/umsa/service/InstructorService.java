@@ -1,17 +1,24 @@
 package com.example.umsa.service;
 
 import com.example.umsa.dto.InstructorRegisterRequest;
+import com.example.umsa.dto.InstructorResponse;
 import com.example.umsa.entity.Department;
 import com.example.umsa.entity.Instructor;
 import com.example.umsa.entity.User;
 import com.example.umsa.enums.Role;
+import com.example.umsa.mapper.InstructorMapper;
 import com.example.umsa.repository.DepartmentRepository;
 import com.example.umsa.repository.InstructorRepository;
 import com.example.umsa.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+import static com.example.umsa.mapper.InstructorMapper.instructorToResponse;
 
 @Service
 @RequiredArgsConstructor
@@ -22,8 +29,18 @@ public class InstructorService {
     private final PasswordEncoder passwordEncoder;
     private final DepartmentRepository departmentRepository;
 
+    public List<InstructorResponse> getAllInstructors(){
+        return instructorRepository.findAll().stream().map(InstructorMapper::instructorToResponse).toList();
+    }
+
+    private User getCurrentUser() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Aktif kullanıcı veritabanında bulunamadı."));
+    }
+
     @Transactional
-    public Instructor createInstructor(InstructorRegisterRequest request){
+    public InstructorResponse createInstructor(InstructorRegisterRequest request){
 
         if(userRepository.findByEmail(request.getEmail()).isPresent()){
             throw new RuntimeException("Bu kullanıcı zaten kayıtlı.");
@@ -43,9 +60,16 @@ public class InstructorService {
         instructor.setAcademicTitle(request.getAcademicTitle());
         instructor.setDepartment(department);
 
-        return instructorRepository.save(instructor);
+        instructorRepository.save(instructor);
+
+        return instructorToResponse(instructor);
     }
 
-
+    public InstructorResponse getMyCourses(){
+        User currentUser = getCurrentUser();
+        Instructor instructor = instructorRepository.findByUserEmail(currentUser.getEmail())
+                .orElseThrow(()-> new RuntimeException("Kullanıcı bulunamadı."));
+        return instructorToResponse(instructor);
+    }
 
 }

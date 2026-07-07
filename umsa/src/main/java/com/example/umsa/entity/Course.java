@@ -22,7 +22,7 @@ public class Course {
 
     private String courseName;
     private String courseCredit;
-
+    
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "instructor_id")
     private Instructor instructor;

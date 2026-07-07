@@ -40,7 +40,7 @@ public class StudentService {
     }
 
     @Transactional
-    public Student createStudent(StudentRegisterRequest request){
+    public StudentResponse createStudent(StudentRegisterRequest request){
         if(userRepository.findByEmail(request.getEmail()).isPresent()){
             throw new RuntimeException("Bu kullanıcı zaten kayıtlı.");
         }
@@ -57,8 +57,8 @@ public class StudentService {
         student.setStudentNo(request.getStudentNo());
         student.setDepartment(department);
         student.setUser(user);
-        return studentRepository.save(student);
-
+        studentRepository.save(student);
+        return studentToResponse(student);
     }
 
 

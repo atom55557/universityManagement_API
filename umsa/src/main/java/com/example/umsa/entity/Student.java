@@ -23,6 +23,9 @@ public class Student {
 
     private String studentNo;
 
+    @OneToMany(mappedBy = "student")
+    private List<Enrollment> enrollments;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "department_id", nullable = false)
     private Department department;

@@ -3,16 +3,21 @@ package com.example.umsa.service;
 import com.example.umsa.dto.AuthRequest;
 import com.example.umsa.dto.AuthResponse;
 import com.example.umsa.dto.RegisterRequest;
+import com.example.umsa.dto.UserResponse;
 import com.example.umsa.entity.Student;
 import com.example.umsa.entity.User;
 import com.example.umsa.enums.Role;
+import com.example.umsa.mapper.UserMapper;
 import com.example.umsa.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -22,6 +27,20 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
+
+
+    private boolean isAdmin(){
+        return SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
+                .anyMatch(a-> a.getAuthority().equals("ROLE_ADMIN"));
+    }
+
+    public List<UserResponse> getAllUsers(){
+        if(isAdmin()) {
+            return userRepository.findAll().stream().map(UserMapper::userToResponse).toList();
+        } else {
+            throw new RuntimeException("Yetkiniz yok.");
+        }
+    }
 
     @Transactional
     public AuthResponse register(RegisterRequest request){

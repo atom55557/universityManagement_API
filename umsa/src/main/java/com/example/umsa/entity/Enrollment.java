@@ -9,6 +9,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Getter
@@ -30,7 +31,7 @@ public class Enrollment {
 
     @CreationTimestamp
     @Column(updatable = false)
-    private LocalDate registerDate;
+    private LocalDateTime registerDate;
 
     @Enumerated(EnumType.STRING)
     private Semester semester;

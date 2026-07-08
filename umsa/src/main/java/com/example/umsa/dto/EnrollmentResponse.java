@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -14,6 +16,6 @@ import java.time.LocalDate;
 public class EnrollmentResponse {
     private String email;
     private String courseName;
-    private LocalDate registerDate;
+    private LocalDateTime registerDate;
     private Semester semester;
 }

@@ -62,10 +62,10 @@ public class StudentService {
         return studentToResponse(student);
     }
 
-
+    @Transactional
     public StudentResponse getMyCourses(){
         User currentUser = getCurrentUser();
-        Student student= studentRepository.findByUserEmail(currentUser.getEmail())
+        Student student= studentRepository.findByUserEmailWithDetails(currentUser.getEmail())
                 .orElseThrow(()-> new RuntimeException("Kullanıcı bulunamadı."));
 
         return studentToResponse(student);
@@ -77,7 +77,7 @@ public class StudentService {
             throw new RuntimeException("Bölüm bulunamadı.");
         }
         return studentRepository.findAllByDepartmentNameWithUser(departmentName).stream()
-                .map(student -> new StudentShortResponse(student.getStudentNo(), student.getUser().getEmail()))
+                .map(student -> new StudentShortResponse(student.getUser().getEmail(), student.getStudentNo()))
                 .toList();
     }
 }

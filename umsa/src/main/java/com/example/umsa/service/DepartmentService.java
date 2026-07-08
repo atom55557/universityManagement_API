@@ -1,13 +1,14 @@
 package com.example.umsa.service;
 
 import com.example.umsa.dto.DepartmentCreateRequest;
+import com.example.umsa.dto.DepartmentFacultyResponse;
 import com.example.umsa.dto.DepartmentResponse;
-import com.example.umsa.dto.StudentShortResponse;
 import com.example.umsa.entity.Department;
 import com.example.umsa.entity.Faculty;
 import com.example.umsa.mapper.DepartmentMapper;
 import com.example.umsa.repository.DepartmentRepository;
 import com.example.umsa.repository.FacultyRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -20,10 +21,12 @@ public class DepartmentService {
     private final DepartmentRepository departmentRepository;
     private final FacultyRepository facultyRepository;
 
+    @Transactional
     public List<DepartmentResponse> getAllDepartments(){
-        return departmentRepository.findAll().stream().map(DepartmentMapper::departmentToResponse).toList();
+        return departmentRepository.findAllWithDetails().stream().map(DepartmentMapper::departmentToResponse).toList();
     }
 
+    @Transactional
     public Department createDepartment(DepartmentCreateRequest request){
         Faculty faculty = facultyRepository.findByFacultyName(request.getFacultyName())
                 .orElseThrow(() -> new RuntimeException("Bölüm veritabanında bulunamadı."));
@@ -36,6 +39,16 @@ public class DepartmentService {
         return departmentRepository.save(department);
     }
 
+    @Transactional
+    public List<DepartmentFacultyResponse> getDepartmentsByFaculty(String facultyName){
+        if(!facultyRepository.exitsByFacultyName(facultyName)){
+            throw new RuntimeException("Fakülte bulunamadı.");
+        }
+
+        return departmentRepository.findAllByFacultyFacultyName(facultyName).stream()
+                .map(department -> new DepartmentFacultyResponse
+                        (department.getDepartmentCode(), department.getDepartmentName())).toList();
+    }
 
 
 }

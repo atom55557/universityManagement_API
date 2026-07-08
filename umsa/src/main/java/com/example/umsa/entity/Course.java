@@ -21,7 +21,7 @@ public class Course {
     private String courseCode;
 
     private String courseName;
-    private String courseCredit;
+    private Integer courseCredit;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "instructor_id")

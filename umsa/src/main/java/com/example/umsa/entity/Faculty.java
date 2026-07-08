@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Getter
@@ -21,5 +22,5 @@ public class Faculty {
     private String facultyName;
 
     @OneToMany(mappedBy = "faculty")
-    private List<Department> departments;
+    private List<Department> departments = new ArrayList<>();
 }

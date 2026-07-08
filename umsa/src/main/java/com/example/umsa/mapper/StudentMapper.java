@@ -16,7 +16,7 @@ public class StudentMapper {
         response.setDepartmentName(student.getDepartment().getDepartmentName());
         response.setGpa(student.getGpa());
         List<EnrollmentStudentResponse> enrollments= student.getEnrollments().stream()
-                .map(enrollment -> new EnrollmentStudentResponse(enrollment.getCourse().getCourseName(),enrollment.getRegisterDate()))
+                .map(enrollment -> new EnrollmentStudentResponse(enrollment.getCourse().getCourseCode(),enrollment.getCourse().getCourseName(),enrollment.getRegisterDate()))
                 .collect(Collectors.toList());
 
         return response;

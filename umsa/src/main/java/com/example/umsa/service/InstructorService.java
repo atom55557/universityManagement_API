@@ -29,6 +29,7 @@ public class InstructorService {
     private final PasswordEncoder passwordEncoder;
     private final DepartmentRepository departmentRepository;
 
+    @Transactional
     public List<InstructorResponse> getAllInstructors(){
         return instructorRepository.findAllWithDetails().stream().map(InstructorMapper::instructorToResponse).toList();
     }
@@ -65,9 +66,10 @@ public class InstructorService {
         return instructorToResponse(instructor);
     }
 
+    @Transactional
     public InstructorResponse getMyCourses(){
         User currentUser = getCurrentUser();
-        Instructor instructor = instructorRepository.findByUserEmail(currentUser.getEmail())
+        Instructor instructor = instructorRepository.findByUserEmailWithDetails(currentUser.getEmail())
                 .orElseThrow(()-> new RuntimeException("Kullanıcı bulunamadı."));
         return instructorToResponse(instructor);
     }

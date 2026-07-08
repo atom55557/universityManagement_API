@@ -9,4 +9,7 @@ import java.util.Optional;
 @Repository
 public interface FacultyRepository extends JpaRepository<Faculty, Long> {
     Optional<Faculty> findByFacultyName(String facultyName);
+
+
+    boolean exitsByFacultyName(String facultyName);
 }

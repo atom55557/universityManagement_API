@@ -5,6 +5,7 @@ import com.example.umsa.dto.FacultyResponse;
 import com.example.umsa.entity.Faculty;
 import com.example.umsa.mapper.FacultyMapper;
 import com.example.umsa.repository.FacultyRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -18,11 +19,13 @@ public class FacultyService {
 
     private final FacultyRepository facultyRepository;
 
+    @Transactional
     public List<FacultyResponse> getAllFaculties(){
-        return facultyRepository.findAll().stream().map(FacultyMapper::facultyToResponse).toList();
+        return facultyRepository.findAllWithDetails().stream().map(FacultyMapper::facultyToResponse).toList();
     }
 
 
+    @Transactional
     public FacultyResponse createFaculty(FacultyCreateRequest request){
         if(facultyRepository.findByFacultyName(request.getFacultyName()).isPresent()){
             throw new RuntimeException("Bu fakülte zaten kayıtlı.");

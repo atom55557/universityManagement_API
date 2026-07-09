@@ -16,7 +16,7 @@ public class CourseCreateRequest {
 
     private String courseCode;
     private String courseName;
-    private String courseCredit;
+    private Integer courseCredit;
 
     private String instructorEmail;
     private String departmentName;

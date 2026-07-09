@@ -1,17 +1,21 @@
 package com.example.umsa.service;
 
 import com.example.umsa.dto.CourseCreateRequest;
-import com.example.umsa.entity.Course;
-import com.example.umsa.entity.Department;
-import com.example.umsa.entity.Instructor;
-import com.example.umsa.entity.User;
+import com.example.umsa.dto.CourseShortResponse;
+import com.example.umsa.entity.*;
+import com.example.umsa.mapper.CourseMapper;
 import com.example.umsa.repository.CourseRepository;
 import com.example.umsa.repository.DepartmentRepository;
 import com.example.umsa.repository.InstructorRepository;
 import com.example.umsa.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+import static com.example.umsa.mapper.CourseMapper.courseToShortResponse;
 
 @Service
 @RequiredArgsConstructor
@@ -20,9 +24,16 @@ public class CourseService {
     private final CourseRepository courseRepository;
     private final InstructorRepository instructorRepository;
     private final DepartmentRepository departmentRepository;
+    private final UserRepository userRepository;
+
+    private User getCurrentUser() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Aktif kullanıcı veritabanında bulunamadı."));
+    }
 
     @Transactional
-    public Course createCourse(CourseCreateRequest request){
+    public CourseShortResponse createCourse(CourseCreateRequest request){
 
         if (courseRepository.findByCourseCode(request.getCourseCode()).isPresent()){
             throw new RuntimeException("Bu ders zaten kayıtlı.");
@@ -43,7 +54,30 @@ public class CourseService {
         course.setInstructor(instructor);
         course.setDepartment(department);
 
-        return courseRepository.save(course);
+        courseRepository.save(course);
+        return  courseToShortResponse(course);
+    }
+
+    @Transactional
+    public void deleteCourse(String courseCode){
+        Course course = courseRepository.findByCourseCode(courseCode)
+                .orElseThrow(()->new IllegalStateException("Bu ders bulunamadı."));
+
+        courseRepository.delete(course);
+
+    }
+
+    @Transactional
+    public List<CourseShortResponse> instructorMyCourses(){
+        User currentUser = getCurrentUser();
+        Instructor instructor = currentUser.getInstructor();
+        if (instructor == null){
+            throw new RuntimeException("Bu işlem için akademisyen hesabı gereklidir.");
+        }
+
+        return courseRepository.findByInstructor(instructor).stream()
+                .map(CourseMapper::courseToShortResponse).toList();
+
     }
 
 }

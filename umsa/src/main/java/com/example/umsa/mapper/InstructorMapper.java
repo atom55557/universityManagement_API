@@ -1,7 +1,7 @@
 package com.example.umsa.mapper;
 
 
-import com.example.umsa.dto.CourseResponse;
+import com.example.umsa.dto.CourseShortResponse;
 import com.example.umsa.dto.InstructorResponse;
 import com.example.umsa.entity.Instructor;
 
@@ -16,8 +16,8 @@ public class InstructorMapper {
         response.setEmail(instructor.getUser().getEmail());
         response.setAcademicTitle(instructor.getAcademicTitle());
         response.setDepartmentName(instructor.getDepartment().getDepartmentName());
-        List<CourseResponse> courses = instructor.getCourses().stream()
-                .map(course -> new CourseResponse(course.getCourseName(), course.getCourseCode()))
+        List<CourseShortResponse> courses = instructor.getCourses().stream()
+                .map(course -> new CourseShortResponse(course.getCourseName(), course.getCourseCode()))
                 .collect(Collectors.toList());
         response.setCourses(courses);
 

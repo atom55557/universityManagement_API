@@ -45,6 +45,7 @@ public class EnrollmentService {
                 .orElseThrow(() -> new RuntimeException("Aktif kullanıcı veritabanında bulunamadı."));
     }
 
+    @Transactional
     public List<EnrollmentResponse> getAllEnrollments() throws AccessDeniedException {
         if (!isAdmin()){
             throw new AccessDeniedException("Bu işlem için yetkiniz yok.");
@@ -114,9 +115,12 @@ public class EnrollmentService {
         if(student == null){
             throw new IllegalStateException("Bu işlem için öğrenci hesabı gereklidir.");
         }
-
         Course course = courseRepository.findByCourseCode(courseCode)
                 .orElseThrow(()-> new RuntimeException("Ders bulunamadı."));
+
+        if (!enrollmentRepository.existsByStudentAndCourse(student, course)){
+            throw new IllegalStateException("Bu ders kaydı yoktur.");
+        }
 
         Enrollment enrollment = enrollmentRepository.findByStudentAndCourse(student, course);
 

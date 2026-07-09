@@ -6,7 +6,7 @@ import lombok.*;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class CourseResponse {
+public class CourseShortResponse {
     private String courseCode;
     private String courseName;
 }

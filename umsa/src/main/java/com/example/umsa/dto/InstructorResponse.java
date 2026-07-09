@@ -15,6 +15,6 @@ public class InstructorResponse {
 
     private String email;
     private String academicTitle;
-    private List<CourseResponse> courses;
+    private List<CourseShortResponse> courses;
     private String departmentName;
 }

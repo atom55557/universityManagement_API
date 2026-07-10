@@ -17,6 +17,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.nio.file.AccessDeniedException;
 import java.util.List;
 
 import static com.example.umsa.mapper.InstructorMapper.instructorToResponse;
@@ -30,6 +31,11 @@ public class InstructorService {
     private final PasswordEncoder passwordEncoder;
     private final DepartmentRepository departmentRepository;
 
+    private Boolean isAdmin(){
+        return SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
+
     @Transactional
     public List<InstructorResponse> getAllInstructors(){
         return instructorRepository.findAllWithDetails().stream().map(InstructorMapper::instructorToResponse).toList();
@@ -42,7 +48,10 @@ public class InstructorService {
     }
 
     @Transactional
-    public InstructorResponse createInstructor(InstructorRegisterRequest request){
+    public InstructorResponse createInstructor(InstructorRegisterRequest request) throws AccessDeniedException{
+        if(!isAdmin()){
+            throw new AccessDeniedException("Bu işlem için yetkiniz yok.");
+        }
 
         if(userRepository.findByEmail(request.getEmail()).isPresent()){
             throw new RuntimeException("Bu kullanıcı zaten kayıtlı.");

@@ -14,6 +14,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+import static com.example.umsa.mapper.DepartmentMapper.departmentToResponse;
+
 @Service
 @RequiredArgsConstructor
 public class DepartmentService {
@@ -27,7 +29,7 @@ public class DepartmentService {
     }
 
     @Transactional
-    public Department createDepartment(DepartmentCreateRequest request){
+    public DepartmentResponse createDepartment(DepartmentCreateRequest request){
         Faculty faculty = facultyRepository.findByFacultyName(request.getFacultyName())
                 .orElseThrow(() -> new RuntimeException("Bölüm veritabanında bulunamadı."));
 
@@ -36,7 +38,8 @@ public class DepartmentService {
         department.setDepartmentName(request.getDepartmentName());
         department.setFaculty(faculty);
 
-        return departmentRepository.save(department);
+        departmentRepository.save(department);
+        return departmentToResponse(department);
     }
 
     @Transactional

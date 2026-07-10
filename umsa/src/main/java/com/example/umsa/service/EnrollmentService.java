@@ -56,9 +56,9 @@ public class EnrollmentService {
 
 
     @Transactional
-    public EnrollmentResponse createEnrollment(EnrollmentCreateRequest request){
+    public EnrollmentResponse createEnrollment(EnrollmentCreateRequest request) throws  AccessDeniedException{
         if (!isAdmin()){
-            throw  new IllegalStateException("Bu işlem için yetkiniz yok.");
+            throw  new AccessDeniedException("Bu işlem için yetkiniz yok.");
         }
 
         Student student = studentRepository.findByUserEmail(request.getStudentEmail())

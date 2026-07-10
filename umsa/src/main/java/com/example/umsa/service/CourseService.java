@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.nio.file.AccessDeniedException;
 import java.util.List;
 
 import static com.example.umsa.mapper.CourseMapper.courseToShortResponse;
@@ -32,8 +33,22 @@ public class CourseService {
                 .orElseThrow(() -> new RuntimeException("Aktif kullanıcı veritabanında bulunamadı."));
     }
 
+    private boolean isAdmin(){
+        return SecurityContextHolder.getContext().getAuthentication().getAuthorities()
+                .stream().anyMatch(a-> a.getAuthority().equals("ROLE_ADMIN"));
+    }
+
     @Transactional
-    public CourseShortResponse createCourse(CourseCreateRequest request){
+    public List<CourseShortResponse> getAllCourses(){
+        return courseRepository.findAll().stream().map(CourseMapper::courseToShortResponse).toList();
+    }
+
+    @Transactional
+    public CourseShortResponse createCourse(CourseCreateRequest request) throws  AccessDeniedException{
+
+        if (!isAdmin()){
+            throw new AccessDeniedException("Bu işlem için yetkiniz yok.");
+        }
 
         if (courseRepository.findByCourseCode(request.getCourseCode()).isPresent()){
             throw new RuntimeException("Bu ders zaten kayıtlı.");
@@ -59,12 +74,14 @@ public class CourseService {
     }
 
     @Transactional
-    public void deleteCourse(String courseCode){
+    public void deleteCourse(String courseCode) throws AccessDeniedException{
+        if (!isAdmin()){
+            throw new AccessDeniedException("Bu işlem için yetkiniz yok.");
+        }
         Course course = courseRepository.findByCourseCode(courseCode)
                 .orElseThrow(()->new IllegalStateException("Bu ders bulunamadı."));
 
         courseRepository.delete(course);
-
     }
 
     @Transactional

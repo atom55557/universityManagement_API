@@ -1,14 +1,41 @@
 package com.example.umsa.controller;
 
-import com.example.umsa.repository.InstructorRepository;
+import com.example.umsa.dto.InstructorRegisterRequest;
+import com.example.umsa.dto.InstructorResponse;
+import com.example.umsa.dto.InstructorShortResponse;
+import com.example.umsa.service.InstructorService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.nio.file.AccessDeniedException;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/instructor")
 @RequiredArgsConstructor
 public class InstructorController {
 
-    private final InstructorRepository instructorRepository;
+    private final InstructorService instrustorService;
+
+    @GetMapping
+    ResponseEntity<List<InstructorResponse>> getAllInstructors(){
+        return ResponseEntity.ok(instrustorService.getAllInstructors());
+    }
+
+    @PostMapping
+    ResponseEntity<InstructorResponse> createInstructor(@RequestBody InstructorRegisterRequest request) throws AccessDeniedException {
+        return ResponseEntity.ok(instrustorService.createInstructor(request));
+    }
+
+    @GetMapping("/profile")
+    ResponseEntity<InstructorResponse> instructorGetMyDetails(){
+        return ResponseEntity.ok(instrustorService.getMyDetails());
+    }
+
+    @GetMapping
+    ResponseEntity<List<InstructorShortResponse>> getDepartmentInstructors(@RequestParam String departmentName){
+        return ResponseEntity.ok(instrustorService.getDepartmentInstructors(departmentName));
+    }
+
 }

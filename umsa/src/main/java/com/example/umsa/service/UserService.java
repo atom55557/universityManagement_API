@@ -34,6 +34,7 @@ public class UserService {
                 .anyMatch(a-> a.getAuthority().equals("ROLE_ADMIN"));
     }
 
+    @Transactional
     public List<UserResponse> getAllUsers(){
         if(isAdmin()) {
             return userRepository.findAll().stream().map(UserMapper::userToResponse).toList();
@@ -56,7 +57,7 @@ public class UserService {
         return AuthResponse.builder().token(jwtToken).build();
     }
 
-
+    @Transactional
     public AuthResponse login(AuthRequest request){
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
@@ -69,6 +70,21 @@ public class UserService {
                 .orElseThrow(() -> new IllegalArgumentException("Kullanıcı bulunamadı."));
         var jwtToken = jwtService.generateToken(user);
         return AuthResponse.builder().token(jwtToken).build();
+    }
+
+    @Transactional
+    public void changePassword(String password){
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        User currentUser = userRepository.findByEmail(email)
+                .orElseThrow(()-> new RuntimeException("Kullanıcı bulunamadı."));
+
+        if(passwordEncoder.matches(password, currentUser.getPassword())){
+            throw new RuntimeException("Yeni şifre eski şifre ile aynı olamaz.");
+        }
+
+        currentUser.setPassword(passwordEncoder.encode(password));
+
+        userRepository.save(currentUser);
     }
 
 }

@@ -16,6 +16,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.nio.file.AccessDeniedException;
 import java.util.List;
 
 import static com.example.umsa.mapper.StudentMapper.studentToResponse;
@@ -29,6 +30,13 @@ public class StudentService {
     private final DepartmentRepository departmentRepository;
     private final PasswordEncoder passwordEncoder;
 
+
+    private Boolean isAdmin(){
+        return SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
+
+
     private User getCurrentUser() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.findByEmail(email)
@@ -36,12 +44,19 @@ public class StudentService {
     }
 
     @Transactional
-    public List<StudentResponse> getAllStudents(){
+    public List<StudentResponse> getAllStudents() throws AccessDeniedException{
+        if (!isAdmin()){
+            throw new AccessDeniedException("Bu işlem için yetkiniz yok.");
+        }
         return studentRepository.findAllWithDetails().stream().map(StudentMapper::studentToResponse).toList();
     }
 
     @Transactional
-    public StudentResponse createStudent(StudentRegisterRequest request){
+    public StudentResponse createStudent(StudentRegisterRequest request) throws AccessDeniedException {
+        if (!isAdmin()){
+            throw new AccessDeniedException("Bu işlem için yetkiniz yok.");
+        }
+
         if(userRepository.findByEmail(request.getEmail()).isPresent()){
             throw new RuntimeException("Bu kullanıcı zaten kayıtlı.");
         }
@@ -63,7 +78,7 @@ public class StudentService {
     }
 
     @Transactional
-    public StudentResponse getMyCourses(){
+    public StudentResponse getMyDetails(){
         User currentUser = getCurrentUser();
         Student student= studentRepository.findByUserEmailWithDetails(currentUser.getEmail())
                 .orElseThrow(()-> new RuntimeException("Kullanıcı bulunamadı."));
@@ -72,7 +87,10 @@ public class StudentService {
     }
 
     @Transactional
-    public List<StudentShortResponse> getDepartmentStudents(String departmentName){
+    public List<StudentShortResponse> getDepartmentStudents(String departmentName) throws AccessDeniedException{
+        if (!isAdmin()){
+            throw new AccessDeniedException("Bu işlem için yetkiniz yok.");
+        }
         if(!departmentRepository.exitsByDepartmentName(departmentName)){
             throw new RuntimeException("Bölüm bulunamadı.");
         }
@@ -80,4 +98,6 @@ public class StudentService {
                 .map(student -> new StudentShortResponse(student.getUser().getEmail(), student.getStudentNo()))
                 .toList();
     }
+
+
 }

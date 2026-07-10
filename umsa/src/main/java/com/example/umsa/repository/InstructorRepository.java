@@ -1,5 +1,6 @@
 package com.example.umsa.repository;
 
+import com.example.umsa.entity.Department;
 import com.example.umsa.entity.Instructor;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -32,4 +33,11 @@ public interface InstructorRepository extends JpaRepository<Instructor, Long> {
             WHERE i.user.email = :email 
             """)
     Optional<Instructor> findByUserEmailWithDetails(@Param("email") String email);
+
+    @Query("""
+            SELECT i FROM Instructor i
+            JOIN FETCH i.user
+            WHERE i.department = :department
+            """)
+    List<Instructor> findByDepartmentWithUser(@Param("department") Department department);
 }

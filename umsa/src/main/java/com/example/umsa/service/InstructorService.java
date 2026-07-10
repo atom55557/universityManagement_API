@@ -2,6 +2,7 @@ package com.example.umsa.service;
 
 import com.example.umsa.dto.InstructorRegisterRequest;
 import com.example.umsa.dto.InstructorResponse;
+import com.example.umsa.dto.InstructorShortResponse;
 import com.example.umsa.entity.Department;
 import com.example.umsa.entity.Instructor;
 import com.example.umsa.entity.User;
@@ -67,11 +68,20 @@ public class InstructorService {
     }
 
     @Transactional
-    public InstructorResponse getMyCourses(){
+    public InstructorResponse getMyDetails(){
         User currentUser = getCurrentUser();
         Instructor instructor = instructorRepository.findByUserEmailWithDetails(currentUser.getEmail())
                 .orElseThrow(()-> new RuntimeException("Kullanıcı bulunamadı."));
         return instructorToResponse(instructor);
     }
 
+    @Transactional
+    public List<InstructorShortResponse> getDepartmentInstructors(String departmentName){
+        Department department = departmentRepository.findByDepartmentName(departmentName)
+                .orElseThrow(()-> new RuntimeException("Bölüm bulunamadı."));
+
+        return instructorRepository.findByDepartmentWithUser(department).stream()
+                .map(instructor ->
+                        new InstructorShortResponse(instructor.getUser().getEmail(), instructor.getAcademicTitle()) ).toList();
+    }
 }

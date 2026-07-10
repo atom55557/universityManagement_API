@@ -80,4 +80,11 @@ public class CourseService {
 
     }
 
+    @Transactional
+    public List<CourseShortResponse> getDepartmentCourses(String departmentName){
+        Department department = departmentRepository.findByDepartmentName(departmentName)
+                .orElseThrow(()-> new RuntimeException("Bölüm bulunamadı."));
+
+        return courseRepository.findByDepartment(department).stream().map(CourseMapper::courseToShortResponse).toList();
+    }
 }

@@ -44,7 +44,7 @@ public class DepartmentService {
 
     @Transactional
     public List<DepartmentFacultyResponse> getDepartmentsByFaculty(String facultyName){
-        if(!facultyRepository.exitsByFacultyName(facultyName)){
+        if(!facultyRepository.existsByFacultyName(facultyName)){
             throw new RuntimeException("Fakülte bulunamadı.");
         }
 

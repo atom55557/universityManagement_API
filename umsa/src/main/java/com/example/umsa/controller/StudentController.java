@@ -33,7 +33,7 @@ public class StudentController {
         return ResponseEntity.ok(studentService.createStudent(request));
     }
 
-    @GetMapping
+    @GetMapping("/department")
     ResponseEntity<List<StudentShortResponse>> getStudentsByDepartment(@RequestParam String departmentName) throws  AccessDeniedException{
         return ResponseEntity.ok(studentService.getDepartmentStudents(departmentName));
     }

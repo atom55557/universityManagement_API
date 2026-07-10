@@ -14,7 +14,7 @@ public interface DepartmentRepository extends JpaRepository<Department,Long> {
 
     Optional<Department> findByDepartmentName(String departmentName);
 
-    boolean exitsByDepartmentName(String departmentName);
+    boolean existsByDepartmentName(String departmentName);
 
 
     List<Department> findAllByFacultyFacultyName(String facultyName);

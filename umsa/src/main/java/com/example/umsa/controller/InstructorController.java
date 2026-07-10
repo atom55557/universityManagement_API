@@ -16,26 +16,26 @@ import java.util.List;
 @RequiredArgsConstructor
 public class InstructorController {
 
-    private final InstructorService instrustorService;
+    private final InstructorService instructorService;
 
     @GetMapping
     ResponseEntity<List<InstructorResponse>> getAllInstructors(){
-        return ResponseEntity.ok(instrustorService.getAllInstructors());
+        return ResponseEntity.ok(instructorService.getAllInstructors());
     }
 
     @PostMapping
     ResponseEntity<InstructorResponse> createInstructor(@RequestBody InstructorRegisterRequest request) throws AccessDeniedException {
-        return ResponseEntity.ok(instrustorService.createInstructor(request));
+        return ResponseEntity.ok(instructorService.createInstructor(request));
     }
 
     @GetMapping("/profile")
     ResponseEntity<InstructorResponse> instructorGetMyDetails(){
-        return ResponseEntity.ok(instrustorService.getMyDetails());
+        return ResponseEntity.ok(instructorService.getMyDetails());
     }
 
-    @GetMapping
+    @GetMapping("/department")
     ResponseEntity<List<InstructorShortResponse>> getDepartmentInstructors(@RequestParam String departmentName){
-        return ResponseEntity.ok(instrustorService.getDepartmentInstructors(departmentName));
+        return ResponseEntity.ok(instructorService.getDepartmentInstructors(departmentName));
     }
 
 }

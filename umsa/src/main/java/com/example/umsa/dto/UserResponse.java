@@ -3,13 +3,12 @@ package com.example.umsa.dto;
 
 import com.example.umsa.enums.Role;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Getter
 @Setter
-@RequiredArgsConstructor
+@NoArgsConstructor
+@AllArgsConstructor
 public class UserResponse {
 
     private String firstName;

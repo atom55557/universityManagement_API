@@ -14,7 +14,7 @@ public interface FacultyRepository extends JpaRepository<Faculty, Long> {
     Optional<Faculty> findByFacultyName(String facultyName);
 
 
-    boolean exitsByFacultyName(String facultyName);
+    boolean existsByFacultyName(String facultyName);
 
     @Query("""
             SELECT f FROM Faculty f

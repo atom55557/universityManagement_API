@@ -1,12 +1,11 @@
 package com.example.umsa.dto;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Getter
 @Setter
-@RequiredArgsConstructor
+@NoArgsConstructor
+@AllArgsConstructor
 public class FacultyCreateRequest {
     private String facultyName;
 }

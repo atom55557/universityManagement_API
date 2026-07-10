@@ -91,7 +91,7 @@ public class StudentService {
         if (!isAdmin()){
             throw new AccessDeniedException("Bu işlem için yetkiniz yok.");
         }
-        if(!departmentRepository.exitsByDepartmentName(departmentName)){
+        if(!departmentRepository.existsByDepartmentName(departmentName)){
             throw new RuntimeException("Bölüm bulunamadı.");
         }
         return studentRepository.findAllByDepartmentNameWithUser(departmentName).stream()

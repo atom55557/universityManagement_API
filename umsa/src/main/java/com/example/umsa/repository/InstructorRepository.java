@@ -27,10 +27,10 @@ public interface InstructorRepository extends JpaRepository<Instructor, Long> {
 
     @Query("""
             SELECT i FROM Instructor i
-            JOİN FETCH i.user
-            JOİN FETCH i.department
-            LEFT JOİN FETCH i.courses
-            WHERE i.user.email = :email 
+            JOIN FETCH i.user
+            JOIN FETCH i.department
+            LEFT JOIN FETCH i.courses
+            WHERE i.user.email = :email
             """)
     Optional<Instructor> findByUserEmailWithDetails(@Param("email") String email);
 

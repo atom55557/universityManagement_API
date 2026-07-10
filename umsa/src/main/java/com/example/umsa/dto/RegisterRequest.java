@@ -1,14 +1,12 @@
 package com.example.umsa.dto;
 
 import com.example.umsa.enums.Role;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Getter
 @Setter
-@RequiredArgsConstructor
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
 public class RegisterRequest {
     private String firstName;

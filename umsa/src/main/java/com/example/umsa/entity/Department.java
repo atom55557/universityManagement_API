@@ -18,8 +18,10 @@ public class Department {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true, nullable = false)
     private String departmentCode;
 
+    @Column(unique = true, nullable = false)
     private String departmentName;
 
     //başkan ?

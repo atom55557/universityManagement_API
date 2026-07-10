@@ -1,17 +1,12 @@
 package com.example.umsa.dto;
 
-import com.example.umsa.entity.Department;
-import com.example.umsa.entity.Instructor;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
+
+import lombok.*;
 
 @Getter
 @Setter
-@RequiredArgsConstructor
+@NoArgsConstructor
+@AllArgsConstructor
 public class CourseCreateRequest {
 
     private String courseCode;

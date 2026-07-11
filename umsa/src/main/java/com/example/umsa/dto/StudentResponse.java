@@ -24,5 +24,5 @@ public class StudentResponse {
 
     private List<EnrollmentStudentResponse> enrollments;
 
-    private String gpa;
+    private Double gpa;
 }

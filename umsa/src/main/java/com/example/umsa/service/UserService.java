@@ -7,6 +7,10 @@ import com.example.umsa.dto.UserResponse;
 import com.example.umsa.entity.Student;
 import com.example.umsa.entity.User;
 import com.example.umsa.enums.Role;
+import com.example.umsa.exception.DuplicateRequestException;
+import com.example.umsa.exception.ForbiddenOperationException;
+import com.example.umsa.exception.InvalidOperationException;
+import com.example.umsa.exception.ResourceNotFoundException;
 import com.example.umsa.mapper.UserMapper;
 import com.example.umsa.repository.UserRepository;
 import jakarta.transaction.Transactional;
@@ -39,12 +43,15 @@ public class UserService {
         if(isAdmin()) {
             return userRepository.findAll().stream().map(UserMapper::userToResponse).toList();
         } else {
-            throw new RuntimeException("Yetkiniz yok.");
+            throw new ForbiddenOperationException("Yetkiniz yok.");
         }
     }
 
     @Transactional
     public AuthResponse register(RegisterRequest request){
+        if(userRepository.findByEmail(request.getEmail()).isPresent()){
+            throw new DuplicateRequestException("Bu email ile zaten bir kullanıcı kayıtlı.");
+        }
         User user = new User();
         user.setFirstName(request.getFirstName());
         user.setLastName(request.getLastName());
@@ -76,10 +83,10 @@ public class UserService {
     public void changePassword(String password){
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User currentUser = userRepository.findByEmail(email)
-                .orElseThrow(()-> new RuntimeException("Kullanıcı bulunamadı."));
+                .orElseThrow(()-> new ResourceNotFoundException("Kullanıcı bulunamadı."));
 
         if(passwordEncoder.matches(password, currentUser.getPassword())){
-            throw new RuntimeException("Yeni şifre eski şifre ile aynı olamaz.");
+            throw new InvalidOperationException("Yeni şifre eski şifre ile aynı olamaz.");
         }
 
         currentUser.setPassword(passwordEncoder.encode(password));

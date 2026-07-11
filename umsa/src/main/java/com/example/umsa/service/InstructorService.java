@@ -7,6 +7,9 @@ import com.example.umsa.entity.Department;
 import com.example.umsa.entity.Instructor;
 import com.example.umsa.entity.User;
 import com.example.umsa.enums.Role;
+import com.example.umsa.exception.DuplicateRequestException;
+import com.example.umsa.exception.ForbiddenOperationException;
+import com.example.umsa.exception.ResourceNotFoundException;
 import com.example.umsa.mapper.InstructorMapper;
 import com.example.umsa.repository.DepartmentRepository;
 import com.example.umsa.repository.InstructorRepository;
@@ -44,20 +47,21 @@ public class InstructorService {
     private User getCurrentUser() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Aktif kullanıcı veritabanında bulunamadı."));
+                .orElseThrow(() -> new ResourceNotFoundException("Aktif kullanıcı veritabanında bulunamadı."));
     }
 
     @Transactional
-    public InstructorResponse createInstructor(InstructorRegisterRequest request) throws AccessDeniedException{
+    public InstructorResponse createInstructor(InstructorRegisterRequest request) {
         if(!isAdmin()){
-            throw new AccessDeniedException("Bu işlem için yetkiniz yok.");
+            throw new ForbiddenOperationException("Bu işlem için yetkiniz yok.");
         }
 
         if(userRepository.findByEmail(request.getEmail()).isPresent()){
-            throw new RuntimeException("Bu kullanıcı zaten kayıtlı.");
+            throw new DuplicateRequestException("Bu kullanıcı zaten kayıtlı.");
         }
 
-        Department department = departmentRepository.findById(request.getDepartment_id()).orElseThrow();
+        Department department = departmentRepository.findById(request.getDepartment_id())
+                .orElseThrow(()-> new ResourceNotFoundException("Bölüm bulunamadı."));
         User user = new User();
         user.setFirstName(request.getFirstName());
         user.setLastName(request.getLastName());
@@ -80,14 +84,14 @@ public class InstructorService {
     public InstructorResponse getMyDetails(){
         User currentUser = getCurrentUser();
         Instructor instructor = instructorRepository.findByUserEmailWithDetails(currentUser.getEmail())
-                .orElseThrow(()-> new RuntimeException("Kullanıcı bulunamadı."));
+                .orElseThrow(()-> new ResourceNotFoundException("Kullanıcı bulunamadı."));
         return instructorToResponse(instructor);
     }
 
     @Transactional
     public List<InstructorShortResponse> getDepartmentInstructors(String departmentName){
         Department department = departmentRepository.findByDepartmentName(departmentName)
-                .orElseThrow(()-> new RuntimeException("Bölüm bulunamadı."));
+                .orElseThrow(()-> new ResourceNotFoundException("Bölüm bulunamadı."));
 
         return instructorRepository.findByDepartmentWithUser(department).stream()
                 .map(instructor ->

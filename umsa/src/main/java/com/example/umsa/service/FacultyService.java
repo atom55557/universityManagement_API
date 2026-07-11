@@ -3,6 +3,7 @@ package com.example.umsa.service;
 import com.example.umsa.dto.FacultyCreateRequest;
 import com.example.umsa.dto.FacultyResponse;
 import com.example.umsa.entity.Faculty;
+import com.example.umsa.exception.DuplicateRequestException;
 import com.example.umsa.mapper.FacultyMapper;
 import com.example.umsa.repository.FacultyRepository;
 import jakarta.transaction.Transactional;
@@ -28,7 +29,7 @@ public class FacultyService {
     @Transactional
     public FacultyResponse createFaculty(FacultyCreateRequest request){
         if(facultyRepository.findByFacultyName(request.getFacultyName()).isPresent()){
-            throw new RuntimeException("Bu fakülte zaten kayıtlı.");
+            throw new DuplicateRequestException("Bu fakülte zaten kayıtlı.");
         }
 
         Faculty faculty = new Faculty();

@@ -3,6 +3,9 @@ package com.example.umsa.service;
 import com.example.umsa.dto.CourseCreateRequest;
 import com.example.umsa.dto.CourseShortResponse;
 import com.example.umsa.entity.*;
+import com.example.umsa.exception.DuplicateRequestException;
+import com.example.umsa.exception.ForbiddenOperationException;
+import com.example.umsa.exception.ResourceNotFoundException;
 import com.example.umsa.mapper.CourseMapper;
 import com.example.umsa.repository.CourseRepository;
 import com.example.umsa.repository.DepartmentRepository;
@@ -30,7 +33,7 @@ public class CourseService {
     private User getCurrentUser() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Aktif kullanıcı veritabanında bulunamadı."));
+                .orElseThrow(() -> new ResourceNotFoundException("Aktif kullanıcı veritabanında bulunamadı."));
     }
 
     private boolean isAdmin(){
@@ -44,21 +47,21 @@ public class CourseService {
     }
 
     @Transactional
-    public CourseShortResponse createCourse(CourseCreateRequest request) throws  AccessDeniedException{
+    public CourseShortResponse createCourse(CourseCreateRequest request){
 
         if (!isAdmin()){
-            throw new AccessDeniedException("Bu işlem için yetkiniz yok.");
+            throw new ForbiddenOperationException("Bu işlem için yetkiniz yok.");
         }
 
         if (courseRepository.findByCourseCode(request.getCourseCode()).isPresent()){
-            throw new RuntimeException("Bu ders zaten kayıtlı.");
+            throw new DuplicateRequestException("Bu ders zaten kayıtlı.");
         }
 
         Department department = departmentRepository.findByDepartmentName(request.getDepartmentName())
-                .orElseThrow(()-> new RuntimeException("Bölüm bulunamadı."));
+                .orElseThrow(()-> new ResourceNotFoundException("Bölüm bulunamadı."));
 
         Instructor instructor = instructorRepository.findByUserEmail(request.getInstructorEmail())
-                .orElseThrow(()-> new RuntimeException("Öğretim üyesi bulunamadı."));
+                .orElseThrow(()-> new ResourceNotFoundException("Öğretim üyesi bulunamadı."));
 
 
         Course course = new Course();
@@ -74,9 +77,9 @@ public class CourseService {
     }
 
     @Transactional
-    public void deleteCourse(String courseCode) throws AccessDeniedException{
+    public void deleteCourse(String courseCode){
         if (!isAdmin()){
-            throw new AccessDeniedException("Bu işlem için yetkiniz yok.");
+            throw new ForbiddenOperationException("Bu işlem için yetkiniz yok.");
         }
         Course course = courseRepository.findByCourseCode(courseCode)
                 .orElseThrow(()->new IllegalStateException("Bu ders bulunamadı."));
@@ -89,7 +92,7 @@ public class CourseService {
         User currentUser = getCurrentUser();
         Instructor instructor = currentUser.getInstructor();
         if (instructor == null){
-            throw new RuntimeException("Bu işlem için akademisyen hesabı gereklidir.");
+            throw new ForbiddenOperationException("Bu işlem için akademisyen hesabı gereklidir.");
         }
 
         return courseRepository.findByInstructor(instructor).stream()
@@ -100,7 +103,7 @@ public class CourseService {
     @Transactional
     public List<CourseShortResponse> getDepartmentCourses(String departmentName){
         Department department = departmentRepository.findByDepartmentName(departmentName)
-                .orElseThrow(()-> new RuntimeException("Bölüm bulunamadı."));
+                .orElseThrow(()-> new ResourceNotFoundException("Bölüm bulunamadı."));
 
         return courseRepository.findByDepartment(department).stream().map(CourseMapper::courseToShortResponse).toList();
     }

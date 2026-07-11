@@ -8,6 +8,10 @@ import com.example.umsa.entity.Enrollment;
 import com.example.umsa.entity.Student;
 import com.example.umsa.entity.User;
 import com.example.umsa.enums.Semester;
+import com.example.umsa.exception.DuplicateRequestException;
+import com.example.umsa.exception.ForbiddenOperationException;
+import com.example.umsa.exception.InvalidOperationException;
+import com.example.umsa.exception.ResourceNotFoundException;
 import com.example.umsa.mapper.EnrollmentMapper;
 import com.example.umsa.repository.CourseRepository;
 import com.example.umsa.repository.EnrollmentRepository;
@@ -42,13 +46,13 @@ public class EnrollmentService {
     private User getCurrentUser() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Aktif kullanıcı veritabanında bulunamadı."));
+                .orElseThrow(() -> new ResourceNotFoundException("Aktif kullanıcı veritabanında bulunamadı."));
     }
 
     @Transactional
-    public List<EnrollmentResponse> getAllEnrollments() throws AccessDeniedException {
+    public List<EnrollmentResponse> getAllEnrollments() {
         if (!isAdmin()){
-            throw new AccessDeniedException("Bu işlem için yetkiniz yok.");
+            throw new ForbiddenOperationException("Bu işlem için yetkiniz yok.");
         }
         return enrollmentRepository.findAllWithDetails().stream().map(EnrollmentMapper::enrollmentToResponse).toList();
     }
@@ -56,19 +60,19 @@ public class EnrollmentService {
 
 
     @Transactional
-    public EnrollmentResponse createEnrollment(EnrollmentCreateRequest request) throws  AccessDeniedException{
+    public EnrollmentResponse createEnrollment(EnrollmentCreateRequest request) {
         if (!isAdmin()){
-            throw  new AccessDeniedException("Bu işlem için yetkiniz yok.");
+            throw  new ForbiddenOperationException("Bu işlem için yetkiniz yok.");
         }
 
         Student student = studentRepository.findByUserEmail(request.getStudentEmail())
-                .orElseThrow(()-> new RuntimeException("Öğrenci bulunamadı."));
+                .orElseThrow(()-> new ResourceNotFoundException("Öğrenci bulunamadı."));
 
         Course course = courseRepository.findByCourseCode(request.getCourseCode())
-                .orElseThrow(()-> new RuntimeException("Ders bulunamadı."));
+                .orElseThrow(()-> new ResourceNotFoundException("Ders bulunamadı."));
 
         if(enrollmentRepository.existsByStudentAndCourse(student,course)){
-            throw new IllegalStateException("Ders kaydı bulunmakta.");
+            throw new DuplicateRequestException("Ders kaydı bulunmakta.");
         }
 
         Enrollment enrollment = new Enrollment();
@@ -85,19 +89,19 @@ public class EnrollmentService {
         User currentUser = getCurrentUser();
         Student student = currentUser.getStudent();
         if(student == null){
-            throw new RuntimeException("Bu işlem için öğrenci hesabı gereklidir.");
+            throw new ForbiddenOperationException("Bu işlem için öğrenci hesabı gereklidir.");
         }
 
         Course course = courseRepository.findByCourseCode(courseCode)
-                .orElseThrow(()-> new RuntimeException("Ders bulunamadı."));
+                .orElseThrow(()-> new ResourceNotFoundException("Ders bulunamadı."));
 
         if(enrollmentRepository.existsByStudentAndCourse(student,course )){
-            throw new IllegalStateException("Bu derse zaten kayıtlısınız");
+            throw new DuplicateRequestException("Bu derse zaten kayıtlısınız");
         }
 
         long currentEnrollmentCount = enrollmentRepository.countByCourse(course);
         if (currentEnrollmentCount >= course.getQuota()){
-            throw new IllegalStateException("Bu dersin kotası dolu.");
+            throw new InvalidOperationException("Bu dersin kotası dolu.");
         }
 
         Enrollment enrollment = new Enrollment();
@@ -113,13 +117,13 @@ public class EnrollmentService {
         User currentUser = getCurrentUser();
         Student student = currentUser.getStudent();
         if(student == null){
-            throw new IllegalStateException("Bu işlem için öğrenci hesabı gereklidir.");
+            throw new ForbiddenOperationException("Bu işlem için öğrenci hesabı gereklidir.");
         }
         Course course = courseRepository.findByCourseCode(courseCode)
-                .orElseThrow(()-> new RuntimeException("Ders bulunamadı."));
+                .orElseThrow(()-> new ResourceNotFoundException("Ders bulunamadı."));
 
         if (!enrollmentRepository.existsByStudentAndCourse(student, course)){
-            throw new IllegalStateException("Bu ders kaydı yoktur.");
+            throw new ResourceNotFoundException("Bu ders kaydı yoktur.");
         }
 
         Enrollment enrollment = enrollmentRepository.findByStudentAndCourse(student, course);
@@ -133,7 +137,7 @@ public class EnrollmentService {
         User currentUser = getCurrentUser();
         Student student = currentUser.getStudent();
         if(student == null){
-            throw new IllegalStateException("Bu işlem için öğrenci hesabı gereklidir");
+            throw new ForbiddenOperationException("Bu işlem için öğrenci hesabı gereklidir");
         }
         return enrollmentRepository.findByStudentWithCourse(student).stream()
                 .map(enrollment -> new EnrollmentStudentResponse(enrollment.getCourse().getCourseCode(), enrollment.getCourse().getCourseName()

@@ -7,6 +7,9 @@ import com.example.umsa.entity.Department;
 import com.example.umsa.entity.Student;
 import com.example.umsa.entity.User;
 import com.example.umsa.enums.Role;
+import com.example.umsa.exception.DuplicateRequestException;
+import com.example.umsa.exception.ForbiddenOperationException;
+import com.example.umsa.exception.ResourceNotFoundException;
 import com.example.umsa.mapper.StudentMapper;
 import com.example.umsa.repository.DepartmentRepository;
 import com.example.umsa.repository.StudentRepository;
@@ -41,25 +44,25 @@ public class StudentService {
     private User getCurrentUser() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Aktif kullanıcı veritabanında bulunamadı."));
+                .orElseThrow(() -> new ResourceNotFoundException("Aktif kullanıcı veritabanında bulunamadı."));
     }
 
     @Transactional
-    public List<StudentResponse> getAllStudents() throws AccessDeniedException{
+    public List<StudentResponse> getAllStudents() {
         if (!isAdmin()){
-            throw new AccessDeniedException("Bu işlem için yetkiniz yok.");
+            throw new ForbiddenOperationException("Bu işlem için yetkiniz yok.");
         }
         return studentRepository.findAllWithDetails().stream().map(StudentMapper::studentToResponse).toList();
     }
 
     @Transactional
-    public StudentResponse createStudent(StudentRegisterRequest request) throws AccessDeniedException {
+    public StudentResponse createStudent(StudentRegisterRequest request)  {
         if (!isAdmin()){
-            throw new AccessDeniedException("Bu işlem için yetkiniz yok.");
+            throw new ForbiddenOperationException("Bu işlem için yetkiniz yok.");
         }
 
         if(userRepository.findByEmail(request.getEmail()).isPresent()){
-            throw new RuntimeException("Bu kullanıcı zaten kayıtlı.");
+            throw new DuplicateRequestException("Bu kullanıcı zaten kayıtlı.");
         }
 
         Department department = departmentRepository.findById(request.getDepartment_id()).orElseThrow();
@@ -83,18 +86,18 @@ public class StudentService {
     public StudentResponse getMyDetails(){
         User currentUser = getCurrentUser();
         Student student= studentRepository.findByUserEmailWithDetails(currentUser.getEmail())
-                .orElseThrow(()-> new RuntimeException("Kullanıcı bulunamadı."));
+                .orElseThrow(()-> new ResourceNotFoundException("Kullanıcı bulunamadı."));
 
         return studentToResponse(student);
     }
 
     @Transactional
-    public List<StudentShortResponse> getDepartmentStudents(String departmentName) throws AccessDeniedException{
+    public List<StudentShortResponse> getDepartmentStudents(String departmentName) {
         if (!isAdmin()){
-            throw new AccessDeniedException("Bu işlem için yetkiniz yok.");
+            throw new ForbiddenOperationException("Bu işlem için yetkiniz yok.");
         }
         if(!departmentRepository.existsByDepartmentName(departmentName)){
-            throw new RuntimeException("Bölüm bulunamadı.");
+            throw new ResourceNotFoundException("Bölüm bulunamadı.");
         }
         return studentRepository.findAllByDepartmentNameWithUser(departmentName).stream()
                 .map(student -> new StudentShortResponse(student.getUser().getEmail(), student.getStudentNo()))

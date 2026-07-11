@@ -24,12 +24,12 @@ public class CourseController {
     }
 
     @PostMapping
-    public ResponseEntity<CourseShortResponse> createCourse(@Valid @RequestBody CourseCreateRequest request) throws AccessDeniedException {
+    public ResponseEntity<CourseShortResponse> createCourse(@Valid @RequestBody CourseCreateRequest request) {
         return ResponseEntity.ok(courseService.createCourse(request));
     }
 
     @DeleteMapping
-    public ResponseEntity<String> deleteCourse(@RequestParam String courseCode) throws AccessDeniedException{
+    public ResponseEntity<String> deleteCourse(@RequestParam String courseCode){
         courseService.deleteCourse(courseCode);
         return ResponseEntity.ok("İşlem başarıyla tamamlandı.");
     }

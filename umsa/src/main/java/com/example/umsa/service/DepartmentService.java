@@ -5,6 +5,8 @@ import com.example.umsa.dto.DepartmentFacultyResponse;
 import com.example.umsa.dto.DepartmentResponse;
 import com.example.umsa.entity.Department;
 import com.example.umsa.entity.Faculty;
+import com.example.umsa.exception.DuplicateRequestException;
+import com.example.umsa.exception.ResourceNotFoundException;
 import com.example.umsa.mapper.DepartmentMapper;
 import com.example.umsa.repository.DepartmentRepository;
 import com.example.umsa.repository.FacultyRepository;
@@ -30,8 +32,12 @@ public class DepartmentService {
 
     @Transactional
     public DepartmentResponse createDepartment(DepartmentCreateRequest request){
+        if(departmentRepository.existsByDepartmentName(request.getDepartmentName())){
+            throw new DuplicateRequestException("Bu bölüm zaten kayıtlı.");
+        }
+
         Faculty faculty = facultyRepository.findByFacultyName(request.getFacultyName())
-                .orElseThrow(() -> new RuntimeException("Bölüm veritabanında bulunamadı."));
+                .orElseThrow(() -> new ResourceNotFoundException("Bölüm veritabanında bulunamadı."));
 
         Department department = new Department();
         department.setDepartmentCode(request.getDepartmentCode());
@@ -45,7 +51,7 @@ public class DepartmentService {
     @Transactional
     public List<DepartmentFacultyResponse> getDepartmentsByFaculty(String facultyName){
         if(!facultyRepository.existsByFacultyName(facultyName)){
-            throw new RuntimeException("Fakülte bulunamadı.");
+            throw new ResourceNotFoundException("Fakülte bulunamadı.");
         }
 
         return departmentRepository.findAllByFacultyFacultyName(facultyName).stream()

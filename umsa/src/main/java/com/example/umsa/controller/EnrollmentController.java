@@ -33,7 +33,7 @@ public class EnrollmentController {
         return ResponseEntity.ok(enrollmentService.studentCreateEnrollment(courseCode));
     }
 
-    @DeleteMapping("student")
+    @DeleteMapping("/student")
     ResponseEntity<String> studentDeleteEnrollment(@RequestParam String courseCode){
         try{
             enrollmentService.studentDeleteEnrollment(courseCode);

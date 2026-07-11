@@ -6,6 +6,7 @@ import com.example.umsa.dto.StudentShortResponse;
 import com.example.umsa.entity.Department;
 import com.example.umsa.entity.Student;
 import com.example.umsa.entity.User;
+import com.example.umsa.enums.Role;
 import com.example.umsa.mapper.StudentMapper;
 import com.example.umsa.repository.DepartmentRepository;
 import com.example.umsa.repository.StudentRepository;
@@ -65,8 +66,9 @@ public class StudentService {
         User user = new User();
         user.setEmail(request.getEmail());
         user.setFirstName(request.getFirstName());
-        user.setPassword(request.getPassword());
-        user.setLastName(passwordEncoder.encode(request.getLastName()));
+        user.setLastName(request.getLastName());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setRole(Role.STUDENT);
         userRepository.save(user);
 
         Student student = new Student();

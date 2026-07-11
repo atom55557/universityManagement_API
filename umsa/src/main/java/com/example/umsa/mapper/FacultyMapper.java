@@ -13,7 +13,7 @@ public class FacultyMapper {
         response.setFacultyName(faculty.getFacultyName());
         List<DepartmentFacultyResponse> departments = faculty.getDepartments()
                 .stream().map(department -> new
-                        DepartmentFacultyResponse(department.getDepartmentName(),department.getDepartmentCode()))
+                        DepartmentFacultyResponse(department.getDepartmentCode(),department.getDepartmentName()))
                 .collect(Collectors.toList());
         response.setDepartments(departments);
         return  response;

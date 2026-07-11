@@ -19,20 +19,6 @@ public class UserController {
 
     private final UserService userService;
 
-    @GetMapping
-    public ResponseEntity<List<UserResponse>> getAllUsers(){
-        return ResponseEntity.ok(userService.getAllUsers());
-    }
-
-    @PatchMapping
-    public ResponseEntity<String> changePassword(@RequestParam String password) {
-        try {
-            userService.changePassword(password);
-            return ResponseEntity.ok("Password change successfully");
-        } catch (RuntimeException e) {
-            return   ResponseEntity.badRequest().body(e.getMessage());
-        }
-    }
 
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@RequestBody RegisterRequest request){

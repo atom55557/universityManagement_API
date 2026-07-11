@@ -27,7 +27,7 @@ public class Instructor {
     @OneToMany(mappedBy = "instructor")
     private List<Course> courses = new ArrayList<>();
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "department_id", nullable = false)
     private Department department;
 }

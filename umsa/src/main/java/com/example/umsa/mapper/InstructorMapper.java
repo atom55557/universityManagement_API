@@ -17,7 +17,7 @@ public class InstructorMapper {
         response.setAcademicTitle(instructor.getAcademicTitle());
         response.setDepartmentName(instructor.getDepartment().getDepartmentName());
         List<CourseShortResponse> courses = instructor.getCourses().stream()
-                .map(course -> new CourseShortResponse(course.getCourseName(), course.getCourseCode()))
+                .map(course -> new CourseShortResponse(course.getCourseCode(), course.getCourseName()))
                 .collect(Collectors.toList());
         response.setCourses(courses);
 

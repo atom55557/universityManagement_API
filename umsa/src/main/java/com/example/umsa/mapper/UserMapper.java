@@ -10,7 +10,7 @@ public class UserMapper {
         response.setEmail(user.getEmail());
         response.setRole(user.getRole());
         response.setFirstName(user.getFirstName());
-        response.setFirstName(user.getLastName());
+        response.setLastName(user.getLastName());
         return response;
     }
 }

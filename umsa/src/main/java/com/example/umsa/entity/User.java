@@ -30,7 +30,7 @@ public class User implements UserDetails {
     private Instructor instructor;
 
     private String firstName;
-    private String LastName;
+    private String lastName;
 
     @Column(unique = true,nullable = false)
     private String email;
